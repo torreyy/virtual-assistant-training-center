@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Assistant Training Platform</title>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+      min-height: 100%;
+      width: 100%;
+      font-size: 14px;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    .app-container {
+      width: 100%;
+      min-height: 100%;
+      padding: 20px;
+    }
+    .header-bar {
+      background: white;
+      padding: 20px 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .logo-section h1 {
+      margin: 0;
+      font-size: 22px;
+      color: #1e40af;
+      font-weight: 700;
+    }
+    .logo-section p {
+      margin: 5px 0 0 0;
+      font-size: 13px;
+      color: #64748b;
+    }
+    .user-info {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .info-badge {
+      background: #eff6ff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #1e40af;
+      font-weight: 600;
+    }
+    .btn-bank {
+      background: #10b981;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: background 0.2s;
+    }
+    .btn-bank:hover {
+      background: #059669;
+    }
+    .main-content {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .assessment-screen, .dashboard-screen, .module-screen, .bank-screen {
+      display: none;
+    }
+    .assessment-screen.active, .dashboard-screen.active, .module-screen.active, .bank-screen.active {
+      display: block;
+    }
+    h2 {
+      font-size: 24px;
+      color: #1e293b;
+      margin: 0 0 10px 0;
+      font-weight: 700;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #64748b;
+      margin-bottom: 30px;
+    }
+    .skill-question {
+      background: #f8fafc;
+      padding: 25px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border-left: 4px solid #3b82f6;
+    }
+    .skill-question h3 {
+      font-size: 16px;
+      color: #1e293b;
+      margin: 0 0 15px 0;
+    }
+    .skill-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .skill-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .skill-option input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+    .skill-option label {
+      font-size: 14px;
+      color: #334155;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: background 0.2s;
+      margin-top: 10px;
+    }
+    .btn-primary:hover {
+      background: #2563eb;
+    }
+    .btn-primary:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+    }
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    .stat-card {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      padding: 25px;
+      border-radius: 10px;
+      color: white;
+    }
+    .stat-card.warning {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+    .stat-card.success {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+    .stat-label {
+      font-size: 13px;
+      opacity: 0.9;
+      margin-bottom: 8px;
+    }
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .modules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .module-item {
+      background: #f8fafc;
+      padding: 20px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 2px solid transparent;
+      transition: all 0.2s;
+    }
+    .module-item:hover {
+      border-color: #3b82f6;
+    }
+    .module-item.completed {
+      background: #f0fdf4;
+      border-color: #10b981;
+    }
+    .module-info h3 {
+      font-size: 16px;
+      color: #1e293b;
+      margin: 0 0 5px 0;
+    }
+    .module-info p {
+      font-size: 13px;
+      color: #64748b;
+      margin: 0;
+    }
+    .module-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .status-badge.completed {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .status-badge.in-progress {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .status-badge.locked {
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .btn-start {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-start:hover {
+      background: #2563eb;
+    }
+    .btn-start:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+    }
+    .quiz-container {
+      max-width: 800px;
+    }
+    .question-header {
+      background: #eff6ff;
+      padding: 15px 20px;
+      border-radius: 8px;
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .question-number {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e40af;
+    }
+    .question-box {
+      background: #f8fafc;
+      padding: 30px;
+      border-radius: 10px;
+      margin-bottom: 25px;
+    }
+    .question-text {
+      font-size: 16px;
+      color: #1e293b;
+      margin-bottom: 25px;
+      font-weight: 600;
+      line-height: 1.6;
+    }
+    .answer-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .answer-option {
+      background: white;
+      padding: 15px 20px;
+      border-radius: 8px;
+      border: 2px solid #e2e8f0;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .answer-option:hover {
+      border-color: #3b82f6;
+      background: #eff6ff;
+    }
+    .answer-option.selected {
+      border-color: #3b82f6;
+      background: #eff6ff;
+    }
+    .answer-option.correct {
+      border-color: #10b981;
+      background: #f0fdf4;
+    }
+    .answer-option.incorrect {
+      border-color: #ef4444;
+      background: #fef2f2;
+    }
+    .answer-radio {
+      width: 20px;
+      height: 20px;
+    }
+    .answer-text {
+      font-size: 14px;
+      color: #334155;
+      flex: 1;
+    }
+    .feedback-box {
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 20px;
+      display: none;
+    }
+    .feedback-box.show {
+      display: block;
+    }
+    .feedback-box.correct {
+      background: #dcfce7;
+      border-left-color: #10b981;
+    }
+    .feedback-box.incorrect {
+      background: #fee2e2;
+      border-left-color: #ef4444;
+    }
+    .feedback-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #1e293b;
+    }
+    .feedback-text {
+      font-size: 14px;
+      color: #334155;
+      line-height: 1.6;
+    }
+    .btn-next {
+      background: #10b981;
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      margin-top: 20px;
+    }
+    .btn-next:hover {
+      background: #059669;
+    }
+    .results-screen {
+      text-align: center;
+      padding: 30px;
+    }
+    .results-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+    }
+    .results-score {
+      font-size: 42px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 10px;
+    }
+    .results-message {
+      font-size: 16px;
+      color: #64748b;
+      margin-bottom: 30px;
+    }
+    .results-details {
+      background: #f8fafc;
+      padding: 25px;
+      border-radius: 10px;
+      margin-bottom: 25px;
+      text-align: left;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+    }
+    .result-row:last-child {
+      border-bottom: none;
+    }
+    .result-label {
+      color: #64748b;
+    }
+    .result-value {
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .btn-retry {
+      background: #f59e0b;
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      margin-right: 10px;
+    }
+    .btn-retry:hover {
+      background: #d97706;
+    }
+    .data-entry-practice {
+      max-width: 900px;
+    }
+    .practice-instructions {
+      background: #eff6ff;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 25px;
+      border-left: 4px solid #3b82f6;
+    }
+    .practice-instructions h3 {
+      font-size: 16px;
+      color: #1e40af;
+      margin: 0 0 10px 0;
+    }
+    .practice-instructions p {
+      font-size: 14px;
+      color: #334155;
+      margin: 0;
+    }
+    .typing-area {
+      margin-bottom: 25px;
+    }
+    .source-text {
+      background: #f8fafc;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      border: 2px solid #e2e8f0;
+    }
+    .source-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 10px;
+    }
+    .source-content {
+      font-size: 15px;
+      color: #1e293b;
+      font-family: 'Courier New', monospace;
+      line-height: 1.8;
+    }
+    .typing-input {
+      width: 100%;
+      padding: 20px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: 'Courier New', monospace;
+      min-height: 150px;
+      resize: vertical;
+    }
+    .typing-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .stat-item {
+      background: #f8fafc;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .stat-item-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 5px;
+    }
+    .stat-item-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .back-button {
+      background: #64748b;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+    .back-button:hover {
+      background: #475569;
+    }
+    .bank-balance {
+      text-align: center;
+      padding: 40px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      border-radius: 12px;
+      color: white;
+      margin-bottom: 30px;
+    }
+    .bank-label {
+      font-size: 14px;
+      opacity: 0.9;
+      margin-bottom: 10px;
+    }
+    .bank-amount {
+      font-size: 56px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .bank-info {
+      font-size: 13px;
+      opacity: 0.85;
+    }
+    .transaction-history {
+      background: #f8fafc;
+      padding: 25px;
+      border-radius: 10px;
+    }
+    .transaction-history h3 {
+      font-size: 18px;
+      color: #1e293b;
+      margin: 0 0 20px 0;
+    }
+    .transaction-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 15px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .transaction-item:last-child {
+      border-bottom: none;
+    }
+    .transaction-desc {
+      font-size: 14px;
+      color: #334155;
+    }
+    .transaction-date {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+    .transaction-amount {
+      font-size: 16px;
+      font-weight: 700;
+      color: #10b981;
+    }
+    .progress-bar {
+      background: #e2e8f0;
+      height: 8px;
+      border-radius: 4px;
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+      height: 100%;
+      transition: width 0.3s;
+      width: 0%;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="header-bar">
+      <div class="logo-section">
+        <h1 id="platform-title">Virtual Assistant Training Platform</h1>
+        <p id="company-name">RHEY Corporation</p>
+      </div>
+      <div class="user-info" id="user-info">
+        <div class="info-badge" id="user-name-badge">
+          Welcome!
+        </div>
+        <div class="info-badge" id="day-badge">
+          Day 1/21
+        </div>
+        <button class="btn-bank" id="bank-button" style="display:none;">RHEY Account</button>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <!-- Assessment Screen -->
+      <div class="assessment-screen active" id="assessment-screen">
+        <h2>Skills Assessment</h2>
+        <p class="subtitle" id="welcome-message">
+          Welcome to your first day! Before you clock in, let's assess your current transferable skills. This will determine your starting wage.
+        </p>
+        <div class="skill-question" style="background: #eff6ff; border-left-color: #3b82f6;">
+          <h3>Your Information</h3>
+          <div style="margin-top: 15px;">
+            <label for="employee-name" style="display: block; font-size: 14px; color: #334155; margin-bottom: 8px; font-weight: 600;">
+              Full Name *
+            </label>
+            <input
+              type="text"
+              id="employee-name"
+              placeholder="Enter your full name"
+              style="width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 14px;"
+              required
+            >
+          </div>
+        </div>
+        <div id="assessment-questions"></div>
+        <button class="btn-primary" id="submit-assessment" disabled>Submit Assessment</button>
+      </div>
+
+      <!-- Dashboard Screen -->
+      <div class="dashboard-screen" id="dashboard-screen">
+        <h2>Training Dashboard</h2>
+        <p class="subtitle">
+          Complete all modules within 21 days to reach executive standard. You must pass each module with 95% or higher.
+        </p>
+        <div class="progress-bar">
+          <div class="progress-fill" id="overall-progress"></div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="stat-card">
+            <div class="stat-label">Current Day</div>
+            <div class="stat-value" id="dash-day">1/21</div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-label">Days Remaining</div>
+            <div class="stat-value" id="dash-remaining">21</div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-label">Hourly Rate</div>
+            <div class="stat-value" id="dash-rate">$15.00</div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-label">Overall Score</div>
+            <div class="stat-value" id="dash-score">0%</div>
+          </div>
+        </div>
+
+        <h3 style="font-size: 20px; margin: 30px 0 20px 0;">Training Modules</h3>
+        <div class="modules-list" id="modules-list"></div>
+      </div>
+
+      <!-- Module Screen -->
+      <div class="module-screen" id="module-screen">
+        <button class="back-button" id="back-to-dashboard">← Back to Dashboard</button>
+        <div id="module-content"></div>
+      </div>
+
+      <!-- Bank Screen -->
+      <div class="bank-screen" id="bank-screen">
+        <button class="back-button" id="back-from-bank">← Back to Dashboard</button>
+        <h2>RHEY Account</h2>
+        <p class="subtitle">Your earnings and transaction history</p>
+
+        <div class="bank-balance">
+          <div class="bank-label">Current Balance</div>
+          <div class="bank-amount" id="bank-balance-amount">$0.00</div>
+          <div class="bank-info">
+            Hourly Rate: $<span id="hourly-rate">15.00</span>/hr
+          </div>
+        </div>
+
+        <div class="transaction-history">
+          <h3>Recent Transactions</h3>
+          <div id="transactions-list">
+            <p style="text-align: center; color: #94a3b8; font-size: 14px;">
+              No transactions yet. Complete modules to earn!
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const defaultConfig = {
+      platform_title: "Virtual Assistant Training Platform",
+      company_name: "RHEY Corporation",
+      welcome_message: "Welcome to your first day!",
+      background_color: "#1e3a8a",
+      surface_color: "#ffffff",
+      text_color: "#1e293b",
+      primary_action_color: "#3b82f6",
+      secondary_action_color: "#64748b"
+    };
+
+    const knowledgeBank = {
+      emailEtiquette: [
+        {
+          question: "What is the most professional way to start an email to a client you haven't met?",
+          options: ["Hey there!", "Dear Sir/Madam,", "Hi,", "What's up?"],
+          correct: 1,
+          explanation: "Using 'Dear Sir/Madam,' is the most professional salutation for initial client contact when you don't know their name. It shows respect and maintains formality."
+        },
+        {
+          question: "When should you use 'Reply All' in an email thread?",
+          options: ["Always, to keep everyone informed", "Only when your response is relevant to all recipients", "Never, it's unprofessional", "When you want to show off your knowledge"],
+          correct: 1,
+          explanation: "Use 'Reply All' only when your response contains information relevant to everyone in the thread. Overusing it clutters inboxes and wastes people's time."
+        },
+        {
+          question: "What is the recommended response time for client emails?",
+          options: ["Within 1 hour", "Within 24 hours", "Within 1 week", "Whenever you feel like it"],
+          correct: 1,
+          explanation: "Professional standard is to respond to client emails within 24 hours, even if just to acknowledge receipt and provide a timeline for a full response."
+        },
+        {
+          question: "How should you format an email subject line?",
+          options: ["ALL CAPS TO GET ATTENTION", "clear, concise, and descriptive", "with lots of emojis 😊", "as vague as possible"],
+          correct: 1,
+          explanation: "Subject lines should be clear, concise, and descriptive of the email content. This helps recipients prioritize and find emails later."
+        },
+        {
+          question: "What should you do before sending an email with an attachment?",
+          options: ["Send it immediately", "Verify the file is attached and correct", "Assume the recipient doesn't need it", "Compress it to the smallest size possible"],
+          correct: 1,
+          explanation: "Always verify the attachment is included and is the correct file before sending. This prevents embarrassing follow-up emails and saves time."
+        }
+      ],
+      calendarManagement: [
+        {
+          question: "When scheduling a meeting across time zones, what should you always include?",
+          options: ["Only your local time", "All participants' time zones clearly stated", "Just the meeting link", "A guess at what time works"],
+          correct: 1,
+          explanation: "Always clearly state all relevant time zones to avoid confusion. Include the meeting time in each participant's local time zone when possible."
+        },
+        {
+          question: "How much buffer time should you schedule between back-to-back meetings?",
+          options: ["No buffer needed", "At least 15 minutes", "1 hour minimum", "It doesn't matter"],
+          correct: 1,
+          explanation: "Schedule at least 15 minutes between meetings to allow for overruns, breaks, and preparation time. This prevents scheduling conflicts and burnout."
+        },
+        {
+          question: "What information must be included in every meeting invite?",
+          options: ["Just the time", "Title, time, location/link, agenda, and participants", "Only the meeting link", "Whatever you remember"],
+          correct: 1,
+          explanation: "Complete meeting invites should include: clear title, date/time, location or video link, agenda or purpose, and all necessary participants."
+        },
+        {
+          question: "How far in advance should you schedule important client meetings?",
+          options: ["Same day is fine", "At least 1 week in advance", "1 hour before", "Whenever they're available"],
+          correct: 1,
+          explanation: "Important meetings should be scheduled at least one week in advance to allow all participants time to prepare and adjust their schedules."
+        },
+        {
+          question: "What should you do if you need to cancel a meeting?",
+          options: ["Just don't show up", "Notify all participants ASAP with an explanation", "Delete the invite silently", "Reschedule without telling anyone"],
+          correct: 1,
+          explanation: "Always notify all participants as soon as possible when canceling, provide a brief explanation, and offer alternative times if the meeting needs to be rescheduled."
+        }
+      ],
+      dataEntry: [
+        {
+          question: "What is the most important rule when entering data into a database?",
+          options: ["Speed is everything", "Accuracy over speed", "Use abbreviations whenever possible", "Skip fields you don't understand"],
+          correct: 1,
+          explanation: "Accuracy is paramount in data entry. Incorrect data can lead to serious business errors, while speed comes naturally with practice."
+        },
+        {
+          question: "How should you handle a data field you're unsure about?",
+          options: ["Make your best guess", "Leave it blank", "Flag it and ask for clarification", "Copy from a previous entry"],
+          correct: 2,
+          explanation: "Always flag uncertain data and ask for clarification. Guessing or leaving fields blank can create data integrity issues."
+        },
+        {
+          question: "What should you do before submitting a large data entry batch?",
+          options: ["Submit immediately", "Review for errors and inconsistencies", "Take a break", "Close your eyes and hope"],
+          correct: 1,
+          explanation: "Always review large batches for errors, inconsistencies, and completeness before submission. This quality check prevents costly mistakes."
+        },
+        {
+          question: "How should dates be entered for consistency?",
+          options: ["However you prefer", "Using the standardized format specified (e.g., MM/DD/YYYY)", "Spelled out fully", "Just the year"],
+          correct: 1,
+          explanation: "Always use the standardized date format specified by your organization. Consistency in date formatting prevents confusion and data errors."
+        },
+        {
+          question: "What is the proper way to handle duplicate entries?",
+          options: ["Enter both anyway", "Identify and flag duplicates for review", "Delete one randomly", "Ignore them"],
+          correct: 1,
+          explanation: "Duplicates should be identified and flagged for review. They may be legitimate or may indicate data quality issues that need investigation."
+        }
+      ],
+      phoneEtiquette: [
+        {
+          question: "How should you answer a business phone call?",
+          options: ["Hello?", "Greeting, company name, your name, how may I help you?", "Yeah?", "Just say your name"],
+          correct: 1,
+          explanation: "Professional phone answering includes: greeting, company name, your name, and an offer to help. This sets a professional tone."
+        },
+        {
+          question: "What should you do when you need to place a caller on hold?",
+          options: ["Just press hold", "Ask permission, explain why, and wait for their response", "Transfer them immediately", "Hang up and call back"],
+          correct: 1,
+          explanation: "Always ask permission before placing someone on hold, briefly explain why, and wait for their agreement. Check back if the wait is long."
+        },
+        {
+          question: "How should you handle an angry caller?",
+          options: ["Argue back", "Hang up immediately", "Stay calm, listen actively, show empathy, and work toward a solution", "Transfer to your supervisor right away"],
+          correct: 2,
+          explanation: "Stay calm and professional with upset callers. Listen without interrupting, acknowledge their feelings, apologize for the inconvenience, and focus on finding a solution."
+        },
+        {
+          question: "What is the appropriate volume for speaking on business calls?",
+          options: ["Very loud so they can hear", "Moderate, clear tone that's easy to understand", "Very quiet and professional", "Doesn't matter"],
+          correct: 1,
+          explanation: "Speak at a moderate volume with clear enunciation. Too loud is jarring, too quiet makes you hard to understand."
+        },
+        {
+          question: "When should you return missed business calls?",
+          options: ["Next week", "Within 2 hours during business hours", "Only if they call again", "Never"],
+          correct: 1,
+          explanation: "Return missed business calls within 2 hours during business hours. This shows professionalism and respect for the caller's time."
+        }
+      ],
+      documentFormatting: [
+        {
+          question: "What is the standard business document font and size?",
+          options: ["Comic Sans 10pt", "Times New Roman or Arial 12pt", "Any decorative font", "Size doesn't matter"],
+          correct: 1,
+          explanation: "Standard business documents use professional fonts like Times New Roman or Arial in 12pt size for optimal readability and professional appearance."
+        },
+        {
+          question: "How should headings be formatted in a business document?",
+          options: ["Same as body text", "Bold, larger font, consistent hierarchy", "All caps always", "Underlined only"],
+          correct: 1,
+          explanation: "Headings should be bold, larger than body text, and follow a consistent hierarchy. This creates clear document structure and improves readability."
+        },
+        {
+          question: "What are the standard margins for business documents?",
+          options: ["No margins", "1 inch on all sides", "2 inches on all sides", "Whatever fits"],
+          correct: 1,
+          explanation: "Standard business documents use 1 inch margins on all sides. This provides white space and is the default in most word processors."
+        },
+        {
+          question: "How should you align body text in formal business documents?",
+          options: ["Center aligned", "Left aligned", "Right aligned", "Justified"],
+          correct: 1,
+          explanation: "Body text should be left aligned in business documents for easiest reading."
+        },
+        {
+          question: "What is the proper line spacing for business documents?",
+          options: ["Single spaced", "1.15 or 1.5 line spacing", "Double spaced", "Triple spaced"],
+          correct: 1,
+          explanation: "Use 1.15 or 1.5 line spacing for professional documents. This provides good readability without wasting paper or screen space."
+        }
+      ]
+    };
+
+    const trainingModules = [
+      {
+        id: 'email-training',
+        title: 'Email Communication Training',
+        description: 'Learn professional email writing, formatting, and response protocols',
+        type: 'training',
+        content: {
+          sections: [
+            {
+              title: "Professional Email Structure",
+              content: "A professional email has three main parts:\n\n1. Greeting: Use 'Dear [Name],' for formal emails or 'Hi [Name],' for less formal ones. If you don't know the person's name, use 'Dear Sir/Madam,'\n\n2. Body: Keep your message clear and concise. State your purpose in the first sentence. Use proper grammar and spelling.\n\n3. Closing: End with 'Best regards,' 'Sincerely,' or 'Thank you,' followed by your name."
+            },
+            {
+              title: "Email Etiquette Rules",
+              content: "Important rules to follow:\n\n• Subject Line: Make it clear and specific (for example, 'Meeting Request for Friday, Jan 10')\n• Response Time: Reply to emails within 24 hours during business hours\n• Reply All: Only use when your response is relevant to everyone\n• Attachments: Always double-check you've attached the correct file before sending\n• Tone: Be polite and professional, even in difficult situations"
+            },
+            {
+              title: "Common Email Mistakes to Avoid",
+              content: "Do not do these:\n\nUsing ALL CAPS (this looks like shouting)\nWriting 'urgent' on everything\nForgetting to attach files you mentioned\nUsing text speak or too many emojis\nSending emails when you're angry or upset\n\nInstead: Be clear, professional, and take time to review before sending."
+            }
+          ]
+        }
+      },
+      {
+        id: 'email',
+        title: 'Email Communication Quiz',
+        description: 'Test your email communication knowledge',
+        type: 'quiz',
+        questions: 'emailEtiquette',
+        requiredScore: 95,
+        timeLimit: null
+      },
+      {
+        id: 'calendar-training',
+        title: 'Calendar Management Training',
+        description: 'Learn scheduling, time zones, and meeting coordination',
+        type: 'training',
+        content: {
+          sections: [
+            {
+              title: "Understanding Time Zones",
+              content: "Time zones can be confusing. Here is what you need to know:\n\nEST or EDT: Eastern Time\nCST or CDT: Central Time\nMST or MDT: Mountain Time\nPST or PDT: Pacific Time\n\nImportant: Always confirm what time zone someone is in before scheduling. When sending meeting invites, include the time zone, for example, '2:00 PM EST'."
+            },
+            {
+              title: "Creating Meeting Invites",
+              content: "Every meeting invite must include:\n\n1. Clear Title: 'Weekly Team Meeting' or 'Client Proposal Discussion'\n2. Date and Time: With time zone specified\n3. Duration: How long the meeting will last\n4. Location or Link: Office room number or video call link\n5. Agenda: Brief list of what will be discussed\n6. Participants: Who needs to attend"
+            },
+            {
+              title: "Scheduling Best Practices",
+              content: "Follow these rules:\n\nBuffer Time: Leave 15 minutes between meetings\nAdvance Notice: Schedule important meetings at least 1 week ahead\nCancellations: If you must cancel, notify everyone immediately and suggest new times\nConflicts: Never double-book. If there's a conflict, resolve it before accepting\nReminders: Send reminders 24 hours before important meetings"
+            }
+          ]
+        }
+      },
+      {
+        id: 'calendar',
+        title: 'Calendar Management Quiz',
+        description: 'Test your calendar management skills',
+        type: 'quiz',
+        questions: 'calendarManagement',
+        requiredScore: 95,
+        timeLimit: null
+      },
+      {
+        id: 'typing-training',
+        title: 'Typing Skills Training',
+        description: 'Learn proper typing technique and build speed',
+        type: 'training',
+        content: {
+          sections: [
+            {
+              title: "Proper Hand Position",
+              content: "Place your fingers on the home row:\n\nLeft Hand: Pinky on A, Ring on S, Middle on D, Index on F\nRight Hand: Index on J, Middle on K, Ring on L, Pinky on semicolon\n\nThumbs: Rest on the space bar.\n\nFeel the small bumps on F and J. These help you find home position without looking."
+            },
+            {
+              title: "Typing Tips for Speed and Accuracy",
+              content: "Follow these tips:\n\nDo not look at the keyboard. Train yourself to type by feel.\nUse all fingers. Each finger is responsible for certain keys.\nFocus on accuracy first. Speed comes naturally with practice.\nTake breaks. Rest your hands every 30 minutes.\nPractice daily. Even 10 to 15 minutes helps build muscle memory.\nSit properly. Keep your back straight and feet flat on the floor."
+            },
+            {
+              title: "Common Typing Mistakes",
+              content: "Avoid these bad habits:\n\nLooking at the keyboard while typing\nUsing only a few fingers\nSlouching or poor posture\nTyping too hard\nNot using the correct finger for each key\n\nGoal: 50 or more words per minute with 95 percent or higher accuracy."
+            }
+          ]
+        }
+      },
+      {
+        id: 'typing',
+        title: 'Typing Speed Test',
+        description: 'Achieve minimum 50 WPM with 95% accuracy',
+        type: 'typing',
+        requiredWPM: 50,
+        requiredAccuracy: 95,
+        timeLimit: 120
+      },
+      {
+        id: 'data-entry-training',
+        title: 'Data Entry Training',
+        description: 'Learn accurate data entry techniques and quality control',
+        type: 'training',
+        content: {
+          sections: [
+            {
+              title: "Data Entry Basics",
+              content: "Data entry means typing information into computer systems accurately.\n\nGolden Rule: Accuracy is more important than speed.\n\nOne mistake in data entry can cause major problems:\nWrong prices in orders\nIncorrect customer information\nFinancial errors\nLegal issues\n\nAlways double-check your work before submitting."
+            },
+            {
+              title: "Data Entry Best Practices",
+              content: "Follow these rules:\n\nRead carefully and make sure you understand what goes in each field.\nUse consistent formatting. If one date is MM/DD/YYYY, use that format for all dates.\nDo not leave required fields blank. If you do not know the answer, ask instead of guessing.\nWatch for duplicates. Check if the information is already in the system.\nTake your time. It is better to be slow and accurate than fast and wrong.\nReview before submitting. Check every field one more time."
+            },
+            {
+              title: "Common Data Entry Errors",
+              content: "Watch out for these mistakes:\n\nTransposed numbers, like 1534 instead of 1543\nWrong dates, like mixing up month and day\nSpelling errors in names and addresses\nMissing information\nCopy and paste errors\nTypos\n\nWhen in doubt, ask. Never guess with data entry."
+            }
+          ]
+        }
+      },
+      {
+        id: 'data-entry',
+        title: 'Data Entry Quiz',
+        description: 'Test your data entry knowledge',
+        type: 'quiz',
+        questions: 'dataEntry',
+        requiredScore: 95,
+        timeLimit: null
+      },
+      {
+        id: 'phone-training',
+        title: 'Phone Etiquette Training',
+        description: 'Learn professional phone skills and client communication',
+        type: 'training',
+        content: {
+          sections: [
+            {
+              title: "Answering Phone Calls Professionally",
+              content: "How to answer a business call:\n\n1. Greeting: 'Good morning' or 'Good afternoon'\n2. Company name: 'RHEY Corporation'\n3. Your name: 'This is [Your Name]'\n4. Offer help: 'How may I help you?'\n\nExample: 'Good morning, RHEY Corporation, this is Sarah. How may I help you?'\n\nImportant: Smile when you answer. People can hear it in your voice."
+            },
+            {
+              title: "Phone Etiquette Do's and Don'ts",
+              content: "Do:\nSpeak clearly at a moderate pace.\nListen without interrupting.\nTake notes during the call.\nAsk permission before putting someone on hold.\nThank the caller before ending.\n\nDo not:\nEat, drink, or chew gum during calls.\nUse speakerphone without asking.\nInterrupt the caller.\nSound bored or distracted.\nLeave long voicemails."
+            },
+            {
+              title: "Handling Difficult Callers",
+              content: "When someone is upset:\n\nStay calm.\nListen and let them explain without interrupting.\nShow empathy. For example, 'I understand your frustration.'\nApologize. For example, 'I apologize for the inconvenience.'\nSolve or escalate. Fix the problem if you can, or transfer to someone who can.\n\nNever:\nArgue with the caller.\nRaise your voice.\nHang up unless they are abusive.\nMake promises you cannot keep."
+            }
+          ]
+        }
+      },
+      {
+        id: 'phone',
+        title: 'Phone Etiquette Quiz',
+        description: 'Test your phone communication skills',
+        type: 'quiz',
+        questions: 'phoneEtiquette',
+        requiredScore: 95,
+        timeLimit: null
+      },
+      {
+        id: 'formatting-training',
+        title: 'Document Formatting Training',
+        description: 'Learn to create professional documents with proper formatting',
+        type: 'training',
+        content: {
+          sections: [
+            {
+              title: "Professional Document Basics",
+              content: "Every business document should look clean and professional.\n\nStandard format:\nFont: Arial or Times New Roman\nSize: 12 point for body text\nMargins: 1 inch on all sides\nLine spacing: 1.15 or 1.5\nAlignment: Left aligned\n\nThink of it like dressing professionally. Your documents should look neat and easy to read."
+            },
+            {
+              title: "Using Headings and Structure",
+              content: "Organize documents with headings:\n\nHeading 1 (Main Title): Largest, bold\nHeading 2 (Sections): Medium, bold\nHeading 3 (Subsections): Smaller, bold\nBody Text: Regular\n\nUse bold for emphasis, bullet points for lists, and white space to separate sections."
+            },
+            {
+              title: "Common Formatting Mistakes",
+              content: "Avoid these errors:\n\nUsing too many fonts\nMaking text too small or too large\nInconsistent spacing between paragraphs\nColored text in business documents\nDecorative or hard to read fonts\nNo margins or white space\nCentering everything\n\nKeep it simple, clean, and consistent."
+            }
+          ]
+        }
+      },
+      {
+        id: 'formatting',
+        title: 'Document Formatting Quiz',
+        description: 'Test your document formatting knowledge',
+        type: 'quiz',
+        questions: 'documentFormatting',
+        requiredScore: 95,
+        timeLimit: null
+      }
+    ];
+
+    const assessmentQuestions = [
+      {
+        question: "How many years of professional office experience do you have?",
+        options: ["None", "1-2 years", "3-5 years", "5+ years"],
+        values: [0, 2, 4, 6]
+      },
+      {
+        question: "What is your typing speed?",
+        options: ["Under 30 WPM", "30-45 WPM", "45-60 WPM", "60+ WPM"],
+        values: [0, 2, 4, 6]
+      },
+      {
+        question: "Rate your proficiency with Microsoft Office or Google Workspace",
+        options: ["Beginner", "Intermediate", "Advanced", "Expert"],
+        values: [0, 2, 4, 6]
+      },
+      {
+        question: "Have you managed calendars or scheduled meetings professionally?",
+        options: ["Never", "Occasionally", "Regularly", "It was a primary duty"],
+        values: [0, 2, 4, 6]
+      },
+      {
+        question: "How comfortable are you with professional email communication?",
+        options: ["Not comfortable", "Somewhat comfortable", "Comfortable", "Very comfortable"],
+        values: [0, 2, 4, 6]
+      }
+    ];
+
+    let userData = null;
+    let currentModule = null;
+    let currentQuizState = null;
+    let timerInterval = null;
+
+    function loadUserData() {
+      const stored = localStorage.getItem('vaUserData');
+      if (stored) {
+        try {
+          userData = JSON.parse(stored);
+        } catch (e) {
+          userData = null;
+        }
+      }
+    }
+
+    function saveUserData(updates) {
+      userData = { ...(userData || {}), ...updates };
+      userData.last_updated = new Date().toISOString();
+      localStorage.setItem('vaUserData', JSON.stringify(userData));
+    }
+
+    function renderAssessment() {
+      const container = document.getElementById('assessment-questions');
+      container.innerHTML = assessmentQuestions.map((q, idx) => `
+        <div class="skill-question">
+          <h3>${idx + 1}. ${q.question}</h3>
+          <div class="skill-options">
+            ${q.options.map((opt, optIdx) => `
+              <div class="skill-option">
+                <input type="radio" name="q${idx}" value="${optIdx}" id="q${idx}_${optIdx}">
+                <label for="q${idx}_${optIdx}">${opt}</label>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', checkAssessmentComplete);
+      });
+
+      document.getElementById('employee-name').addEventListener('input', checkAssessmentComplete);
+    }
+
+    function checkAssessmentComplete() {
+      const nameEntered = document.getElementById('employee-name').value.trim().length > 0;
+      const allAnswered = assessmentQuestions.every((q, idx) => {
+        return document.querySelector(`input[name="q${idx}"]:checked`);
+      });
+      document.getElementById('submit-assessment').disabled = !(nameEntered && allAnswered);
+    }
+
+    function submitAssessment() {
+      const btn = document.getElementById('submit-assessment');
+      btn.disabled = true;
+      btn.textContent = 'Processing...';
+
+      const employeeName = document.getElementById('employee-name').value.trim();
+
+      let totalScore = 0;
+      assessmentQuestions.forEach((q, idx) => {
+        const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+        if (selected) {
+          totalScore += q.values[parseInt(selected.value, 10)];
+        }
+      });
+
+      const maxScore = assessmentQuestions.reduce((sum, q) => sum + Math.max(...q.values), 0);
+      const scorePercent = (totalScore / maxScore) * 100;
+
+      const startingWage = 15 + (scorePercent / 100) * 20;
+      const workID = 'RHEY-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+
+      const newUser = {
+        user_name: employeeName,
+        work_id: workID,
+        current_day: 1,
+        starting_wage: Math.round(startingWage * 100) / 100,
+        current_balance: 0,
+        skills_assessment_complete: true,
+        completed_modules: JSON.stringify([]),
+        quiz_attempts: JSON.stringify({}),
+        current_module: '',
+        overall_score: 0,
+        last_updated: new Date().toISOString()
+      };
+
+      userData = newUser;
+      localStorage.setItem('vaUserData', JSON.stringify(userData));
+
+      showAssessmentResults(employeeName, workID, userData.starting_wage);
+    }
+
+    function showAssessmentResults(userName, workID, startingWage) {
+      const container = document.getElementById('assessment-screen');
+      container.innerHTML = `
+        <div class="results-screen">
+          <div class="results-icon">🎉</div>
+          <h2 style="font-size: 28px; margin-bottom: 10px;">Assessment Complete!</h2>
+          <div class="results-message">Welcome to RHEY Corporation, ${userName}!</div>
+
+          <div class="results-details">
+            <div class="result-row">
+              <span class="result-label">Employee Name</span>
+              <span class="result-value">${userName}</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Work ID</span>
+              <span class="result-value">${workID}</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Starting Hourly Rate</span>
+              <span class="result-value" style="color: #10b981; font-size: 24px;">$${startingWage.toFixed(2)}/hr</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Training Period</span>
+              <span class="result-value">21 Days</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Required Performance</span>
+              <span class="result-value">95% or Higher</span>
+            </div>
+          </div>
+
+          <div style="background: #eff6ff; padding: 20px; border-radius: 10px; margin: 25px 0; border-left: 4px solid #3b82f6;">
+            <p style="font-size: 14px; color: #1e293b; margin: 0; line-height: 1.6;">
+              <strong>Important:</strong> You have 21 days to complete all training modules and reach executive standard.
+              Your starting pay of <strong style="color: #10b981; font-size: 16px;">$${startingWage.toFixed(2)}/hr</strong> is based on your transferable skills.
+              Complete modules successfully to earn additional compensation and advance in your career.
+            </p>
+          </div>
+
+          <button class="btn-primary" onclick="clockIn()">Clock In & Start Training →</button>
+        </div>
+      `;
+    }
+
+    function clockIn() {
+      document.getElementById('bank-button').style.display = 'block';
+      showScreen('dashboard');
+      updateUI();
+      renderModules();
+    }
+
+    function updateUI() {
+      if (!userData) return;
+
+      document.getElementById('user-name-badge').textContent = `${userData.user_name} (${userData.work_id})`;
+      document.getElementById('day-badge').textContent = `Day ${userData.current_day}/21`;
+
+      const completedModules = JSON.parse(userData.completed_modules || '[]');
+      const progress = (completedModules.length / trainingModules.length) * 100;
+
+      const progressBar = document.getElementById('overall-progress');
+      if (progressBar) {
+        progressBar.style.width = progress + '%';
+      }
+
+      if (document.getElementById('dash-day')) {
+        document.getElementById('dash-day').textContent = `${userData.current_day}/21`;
+        document.getElementById('dash-remaining').textContent = String(21 - userData.current_day);
+        document.getElementById('dash-rate').textContent = '$' + userData.starting_wage.toFixed(2);
+        document.getElementById('dash-score').textContent = Math.round(userData.overall_score) + '%';
+      }
+    }
+
+    function renderModules() {
+      const container = document.getElementById('modules-list');
+      const completedModules = JSON.parse(userData.completed_modules || '[]');
+      const quizAttempts = JSON.parse(userData.quiz_attempts || '{}');
+
+      container.innerHTML = trainingModules.map((module, idx) => {
+        const isCompleted = completedModules.includes(module.id);
+        const isLocked = idx > 0 && !completedModules.includes(trainingModules[idx - 1].id);
+        const attempts = quizAttempts[module.id] || 0;
+
+        return `
+          <div class="module-item ${isCompleted ? 'completed' : ''}">
+            <div class="module-info">
+              <h3>${module.title}</h3>
+              <p>${module.description}</p>
+              ${attempts > 0 ? `<p style="font-size: 12px; color: #64748b; margin-top: 5px;">Attempts: ${attempts}</p>` : ''}
+            </div>
+            <div class="module-status">
+              ${
+                isCompleted
+                  ? '<span class="status-badge completed">✓ Completed</span>'
+                  : isLocked
+                  ? '<span class="status-badge locked">🔒 Locked</span>'
+                  : '<span class="status-badge in-progress">In Progress</span>'
+              }
+              <button class="btn-start" ${isLocked ? 'disabled' : ''} onclick="startModule('${module.id}')">
+                ${isCompleted ? 'Review' : 'Start'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startModule(moduleId) {
+      currentModule = trainingModules.find(m => m.id === moduleId);
+      if (!currentModule) return;
+
+      if (currentModule.type === 'training') {
+        showTrainingContent();
+      } else if (currentModule.type === 'quiz') {
+        startQuiz();
+      } else if (currentModule.type === 'typing') {
+        startTypingTest();
+      }
+      showScreen('module');
+    }
+
+    function showTrainingContent() {
+      const container = document.getElementById('module-content');
+      const sections = currentModule.content.sections;
+
+      container.innerHTML = `
+        <div style="max-width: 900px;">
+          <h2>${currentModule.title}</h2>
+          <p class="subtitle">${currentModule.description}</p>
+
+          <div style="background: #eff6ff; padding: 20px; border-radius: 10px; margin-bottom: 30px; border-left: 4px solid #3b82f6;">
+            <p style="font-size: 14px; color: #1e293b; margin: 0; line-height: 1.6;">
+              <strong>Training Module</strong><br>
+              Read through each section carefully. This information will help you understand the concepts before taking the quiz.
+            </p>
+          </div>
+
+          ${sections.map((section, idx) => `
+            <div style="background: #ffffff; border: 2px solid #e2e8f0; padding: 30px; border-radius: 10px; margin-bottom: 25px;">
+              <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                <div style="background: #3b82f6; color: white; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; flex-shrink: 0;">
+                  ${idx + 1}
+                </div>
+                <h3 style="margin: 0; font-size: 20px; color: #1e293b; font-weight: 700;">${section.title}</h3>
+              </div>
+              <div style="font-size: 15px; color: #334155; line-height: 1.8; white-space: pre-line;">
+                ${section.content}
+              </div>
+            </div>
+          `).join('')}
+
+          <div style="background: #f0fdf4; padding: 20px; border-radius: 10px; margin-top: 30px; border-left: 4px solid #10b981;">
+            <p style="font-size: 14px; color: #1e293b; margin: 0 0 15px 0; font-weight: 600;">
+              ✓ Training Complete
+            </p>
+            <p style="font-size: 14px; color: #334155; margin: 0; line-height: 1.6;">
+              When you are ready, click "Mark as Complete" to move on.
+            </p>
+          </div>
+
+          <button class="btn-primary" onclick="completeTraining(this)" style="margin-top: 20px;">Mark as Complete & Continue →</button>
+        </div>
+      `;
+    }
+
+    function completeTraining(btn) {
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const completedModules = JSON.parse(userData.completed_modules || '[]');
+      if (!completedModules.includes(currentModule.id)) {
+        completedModules.push(currentModule.id);
+
+        const newScore = (completedModules.length / trainingModules.length) * 100;
+        saveUserData({
+          completed_modules: JSON.stringify(completedModules),
+          overall_score: newScore
+        });
+      }
+
+      showScreen('dashboard');
+      updateUI();
+      renderModules();
+    }
+
+    function startQuiz() {
+      const questions = knowledgeBank[currentModule.questions];
+      const shuffled = [...questions].sort(() => Math.random() - 0.5).slice(0, 5);
+
+      currentQuizState = {
+        questions: shuffled,
+        currentQuestion: 0,
+        answers: [],
+        score: 0
+      };
+
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const container = document.getElementById('module-content');
+      const q = currentQuizState.questions[currentQuizState.currentQuestion];
+
+      container.innerHTML = `
+        <div class="quiz-container">
+          <h2>${currentModule.title}</h2>
+          <div class="question-header">
+            <span class="question-number">
+              Question ${currentQuizState.currentQuestion + 1} of ${currentQuizState.questions.length}
+            </span>
+          </div>
+
+          <div class="question-box">
+            <div class="question-text">${q.question}</div>
+            <div class="answer-options" id="answer-options">
+              ${q.options.map((opt, idx) => `
+                <div class="answer-option" onclick="selectAnswer(${idx})">
+                  <input type="radio" name="answer" value="${idx}" id="ans${idx}" class="answer-radio">
+                  <label for="ans${idx}" class="answer-text">${opt}</label>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="feedback-box" id="feedback-box"></div>
+
+          <button class="btn-primary" onclick="submitAnswer()" id="submit-answer" disabled>Submit Answer</button>
+        </div>
+      `;
+    }
+
+    function selectAnswer(idx) {
+      document.querySelectorAll('.answer-option').forEach(opt => opt.classList.remove('selected'));
+      const options = document.querySelectorAll('.answer-option');
+      options[idx].classList.add('selected');
+
+      const radio = document.getElementById(`ans${idx}`);
+      if (radio) radio.checked = true;
+
+      document.getElementById('submit-answer').disabled = false;
+    }
+
+    function submitAnswer() {
+      const selected = document.querySelector('input[name="answer"]:checked');
+      if (!selected) return;
+
+      const answerIdx = parseInt(selected.value, 10);
+      const q = currentQuizState.questions[currentQuizState.currentQuestion];
+      const isCorrect = answerIdx === q.correct;
+
+      currentQuizState.answers.push(isCorrect);
+      if (isCorrect) currentQuizState.score++;
+
+      const options = document.querySelectorAll('.answer-option');
+      options.forEach((opt, idx) => {
+        opt.style.pointerEvents = 'none';
+        if (idx === q.correct) {
+          opt.classList.add('correct');
+        } else if (idx === answerIdx && !isCorrect) {
+          opt.classList.add('incorrect');
+        }
+      });
+
+      const feedbackBox = document.getElementById('feedback-box');
+      feedbackBox.className = `feedback-box show ${isCorrect ? 'correct' : 'incorrect'}`;
+      feedbackBox.innerHTML = `
+        <div class="feedback-title">${isCorrect ? '✓ Correct' : '✗ Incorrect'}</div>
+        <div class="feedback-text">${q.explanation}</div>
+      `;
+
+      const submitBtn = document.getElementById('submit-answer');
+      submitBtn.style.display = 'none';
+
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'btn-next';
+      nextBtn.textContent =
+        currentQuizState.currentQuestion < currentQuizState.questions.length - 1
+          ? 'Next Question →'
+          : 'View Results';
+      nextBtn.onclick = nextQuestion;
+      feedbackBox.parentElement.appendChild(nextBtn);
+    }
+
+    function nextQuestion() {
+      currentQuizState.currentQuestion++;
+      if (currentQuizState.currentQuestion < currentQuizState.questions.length) {
+        renderQuizQuestion();
+      } else {
+        showQuizResults();
+      }
+    }
+
+    function showQuizResults() {
+      const score = (currentQuizState.score / currentQuizState.questions.length) * 100;
+      const passed = score >= currentModule.requiredScore;
+
+      const quizAttempts = JSON.parse(userData.quiz_attempts || '{}');
+      quizAttempts[currentModule.id] = (quizAttempts[currentModule.id] || 0) + 1;
+
+      const container = document.getElementById('module-content');
+      container.innerHTML = `
+        <div class="results-screen">
+          <div class="results-icon">${passed ? '🎉' : '📚'}</div>
+          <div class="results-score">${Math.round(score)}%</div>
+          <div class="results-message">
+            ${passed ? 'Congratulations. You passed.' : 'Keep practicing. You need 95% to pass.'}
+          </div>
+
+          <div class="results-details">
+            <div class="result-row">
+              <span class="result-label">Correct Answers</span>
+              <span class="result-value">${currentQuizState.score}/${currentQuizState.questions.length}</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Required Score</span>
+              <span class="result-value">${currentModule.requiredScore}%</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Your Score</span>
+              <span class="result-value">${Math.round(score)}%</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Status</span>
+              <span class="result-value" style="color: ${passed ? '#10b981' : '#ef4444'}">
+                ${passed ? 'PASSED' : 'NEEDS RETRY'}
+              </span>
+            </div>
+          </div>
+
+          ${!passed ? `<button class="btn-retry" onclick="startModule('${currentModule.id}')">Try Again</button>` : ''}
+          <button class="btn-primary" onclick="finishModule()">Continue</button>
+        </div>
+      `;
+
+      if (passed) {
+        const completedModules = JSON.parse(userData.completed_modules || '[]');
+        if (!completedModules.includes(currentModule.id)) {
+          completedModules.push(currentModule.id);
+
+          const earnings = userData.starting_wage * 2;
+          const newBalance = userData.current_balance + earnings;
+          const newScore = (completedModules.length / trainingModules.length) * 100;
+
+          saveUserData({
+            completed_modules: JSON.stringify(completedModules),
+            quiz_attempts: JSON.stringify(quizAttempts),
+            current_balance: newBalance,
+            overall_score: newScore,
+            current_day: Math.min(userData.current_day + 1, 21)
+          });
+        } else {
+          saveUserData({
+            quiz_attempts: JSON.stringify(quizAttempts)
+          });
+        }
+      } else {
+        saveUserData({
+          quiz_attempts: JSON.stringify(quizAttempts)
+        });
+      }
+    }
+
+    function startTypingTest() {
+      const sampleTexts = [
+        "The professional virtual assistant must demonstrate exceptional attention to detail while maintaining efficient workflow processes. Time management and organizational skills are essential for success in this dynamic role.",
+        "Effective communication is the cornerstone of virtual assistance. Whether drafting emails, scheduling meetings, or coordinating projects, clarity and professionalism must be maintained at all times.",
+        "Data accuracy and confidentiality are very important in administrative work. Every entry must be verified and every document must be handled with care and discretion to maintain client trust."
+      ];
+
+      const selectedText = sampleTexts[Math.floor(Math.random() * sampleTexts.length)];
+      const startTime = Date.now();
+
+      const container = document.getElementById('module-content');
+      container.innerHTML = `
+        <div class="data-entry-practice">
+          <h2>${currentModule.title}</h2>
+          <div class="practice-instructions">
+            <h3>Typing Test Instructions</h3>
+            <p>Type the text below exactly as shown. You have 2 minutes. Aim for 50 or more WPM with 95 percent or higher accuracy.</p>
+          </div>
+
+          <div class="stats-bar">
+            <div class="stat-item">
+              <div class="stat-item-label">Time Remaining</div>
+              <div class="stat-item-value" id="time-remaining">2:00</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-item-label">WPM</div>
+              <div class="stat-item-value" id="wpm-display">0</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-item-label">Accuracy</div>
+              <div class="stat-item-value" id="accuracy-display">100%</div>
+            </div>
+          </div>
+
+          <div class="typing-area">
+            <div class="source-text">
+              <div class="source-label">Type this text:</div>
+              <div class="source-content" id="typing-source-text">${selectedText}</div>
+            </div>
+            <textarea class="typing-input" id="typing-input" placeholder="Start typing here..."></textarea>
+          </div>
+
+          <button class="btn-primary" onclick="submitTypingTest()" id="submit-typing">Submit Test</button>
+        </div>
+      `;
+
+      let timeLeft = 120;
+      const typingInput = document.getElementById('typing-input');
+
+      typingInput.dataset.sourceText = selectedText;
+      typingInput.dataset.startTime = String(startTime);
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        document.getElementById('time-remaining').textContent =
+          `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          submitTypingTest();
+        }
+      }, 1000);
+
+      typingInput.addEventListener('input', () => {
+        const typed = typingInput.value;
+        const elapsedMinutes = (Date.now() - startTime) / 1000 / 60;
+        const wordsTyped = typed.trim().length > 0 ? typed.trim().split(/\s+/).length : 0;
+        const wpm = elapsedMinutes > 0 ? Math.round(wordsTyped / elapsedMinutes) : 0;
+
+        let correctChars = 0;
+        for (let i = 0; i < Math.min(typed.length, selectedText.length); i++) {
+          if (typed[i] === selectedText[i]) correctChars++;
+        }
+        const accuracy = typed.length > 0 ? Math.round((correctChars / typed.length) * 100) : 100;
+
+        document.getElementById('wpm-display').textContent = String(wpm);
+        document.getElementById('accuracy-display').textContent = accuracy + '%';
+      });
+    }
+
+    function submitTypingTest() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+
+      const typingInput = document.getElementById('typing-input');
+      if (!typingInput) {
+        finishModule();
+        return;
+      }
+
+      const sourceText = typingInput.dataset.sourceText || '';
+      const startTime = parseInt(typingInput.dataset.startTime || String(Date.now()), 10);
+      const typed = typingInput.value;
+
+      const elapsedMinutes = (Date.now() - startTime) / 1000 / 60;
+      const wordsTyped = typed.trim().length > 0 ? typed.trim().split(/\s+/).length : 0;
+      const wpm = elapsedMinutes > 0 ? Math.round(wordsTyped / elapsedMinutes) : 0;
+
+      let correctChars = 0;
+      for (let i = 0; i < Math.min(typed.length, sourceText.length); i++) {
+        if (typed[i] === sourceText[i]) correctChars++;
+      }
+      const accuracy = typed.length > 0 ? Math.round((correctChars / typed.length) * 100) : 0;
+
+      const passed = wpm >= currentModule.requiredWPM && accuracy >= currentModule.requiredAccuracy;
+
+      const container = document.getElementById('module-content');
+      container.innerHTML = `
+        <div class="results-screen">
+          <div class="results-icon">${passed ? '⚡' : '🐢'}</div>
+          <div class="results-score">${wpm} WPM</div>
+          <div class="results-message">
+            ${passed ? 'Excellent typing skills.' : 'Keep practicing to improve your speed and accuracy.'}
+          </div>
+
+          <div class="results-details">
+            <div class="result-row">
+              <span class="result-label">Words Per Minute</span>
+              <span class="result-value">${wpm}</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Accuracy</span>
+              <span class="result-value">${accuracy}%</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Required WPM</span>
+              <span class="result-value">${currentModule.requiredWPM}</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Required Accuracy</span>
+              <span class="result-value">${currentModule.requiredAccuracy}%</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Status</span>
+              <span class="result-value" style="color: ${passed ? '#10b981' : '#ef4444'}">
+                ${passed ? 'PASSED' : 'NEEDS RETRY'}
+              </span>
+            </div>
+          </div>
+
+          ${!passed ? `<button class="btn-retry" onclick="startModule('${currentModule.id}')">Try Again</button>` : ''}
+          <button class="btn-primary" onclick="finishModule()">Continue</button>
+        </div>
+      `;
+
+      if (passed) {
+        const completedModules = JSON.parse(userData.completed_modules || '[]');
+        if (!completedModules.includes(currentModule.id)) {
+          completedModules.push(currentModule.id);
+
+          const earnings = userData.starting_wage * 2;
+          const newBalance = userData.current_balance + earnings;
+          const newScore = (completedModules.length / trainingModules.length) * 100;
+
+          saveUserData({
+            completed_modules: JSON.stringify(completedModules),
+            current_balance: newBalance,
+            overall_score: newScore,
+            current_day: Math.min(userData.current_day + 1, 21)
+          });
+        }
+      }
+    }
+
+    function finishModule() {
+      showScreen('dashboard');
+      updateUI();
+      renderModules();
+    }
+
+    function showScreen(screenName) {
+      document.querySelectorAll('.assessment-screen, .dashboard-screen, .module-screen, .bank-screen')
+        .forEach(s => s.classList.remove('active'));
+      document.getElementById(screenName + '-screen').classList.add('active');
+    }
+
+    function showBankAccount() {
+      document.getElementById('bank-balance-amount').textContent =
+        '$' + userData.current_balance.toFixed(2);
+      document.getElementById('hourly-rate').textContent =
+        userData.starting_wage.toFixed(2);
+
+      const completedModules = JSON.parse(userData.completed_modules || '[]');
+      const transactionsList = document.getElementById('transactions-list');
+
+      if (completedModules.length === 0) {
+        transactionsList.innerHTML =
+          '<p style="text-align: center; color: #94a3b8; font-size: 14px;">No transactions yet. Complete modules to earn.</p>';
+      } else {
+        transactionsList.innerHTML = completedModules.map((moduleId, idx) => {
+          const module = trainingModules.find(m => m.id === moduleId);
+          const earnings = userData.starting_wage * 2;
+          return `
+            <div class="transaction-item">
+              <div>
+                <div class="transaction-desc">Module Completed: ${module.title}</div>
+                <div class="transaction-date">Day ${idx + 1}</div>
+              </div>
+              <div class="transaction-amount">+$${earnings.toFixed(2)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      showScreen('bank');
+    }
+
+    function setupEventListeners() {
+      document.getElementById('submit-assessment').addEventListener('click', submitAssessment);
+      document.getElementById('bank-button').addEventListener('click', showBankAccount);
+      document.getElementById('back-to-dashboard').addEventListener('click', () => {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        showScreen('dashboard');
+      });
+      document.getElementById('back-from-bank').addEventListener('click', () => showScreen('dashboard'));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadUserData();
+      renderAssessment();
+      setupEventListeners();
+
+      if (userData && userData.skills_assessment_complete) {
+        document.getElementById('bank-button').style.display = 'block';
+        showScreen('dashboard');
+        updateUI();
+        renderModules();
+      } else {
+        showScreen('assessment');
+      }
+    });
+  </script>
+</body>
+</html>
